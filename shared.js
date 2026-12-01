@@ -18,7 +18,7 @@ const db={
 };
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const HARI=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const HARI=['Sen','Sel','Rab','Kam','Jum','Sab'];
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 function week(off=0){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t.h);t.h=setTimeout(()=>t.style.opacity=0,3500)}
