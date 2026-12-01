@@ -2,7 +2,7 @@
 const CFG={
   DB_URL:"https://absen-jogar-default-rtdb.asia-southeast1.firebasedatabase.app",            // isi URL Firebase Realtime Database, contoh: "https://jogja-garmen-default-rtdb.asia-southeast1.firebasedatabase.app"
   PIN:"1234",           // PIN masuk dashboard atasan (ganti!)
-  LAT:-7.828692334682494, LNG:110.37172361391347, RADIUS:50, // radius absen (meter)
+  LAT:-7.828692334682494, LNG:110.37172361391347, RADIUS:150, // radius absen (meter)
   NAMA:"Jogja Garmen"
 };
 const DEF=[["SAIFUL","Karyawan"],["DANANG","Karyawan"],["NAFIS","Karyawan"],["ELI","Karyawan"],["MBA ANA","Karyawan"],
@@ -18,9 +18,9 @@ const db={
 };
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const HARI=['Sen','Sel','Rab','Kam','Jum','Sab'];
+const HARI=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-function week(off=0){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return[...Array(7)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})}
+function week(off=0){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return[...Array(6)].map((_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x})}
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(t.h);t.h=setTimeout(()=>t.style.opacity=0,3500)}
 async function loadEmps(){let e=await db.get('karyawan');if(!e){e={};DEF.forEach((x,i)=>e['e'+i]={nama:x[0],kat:x[1]});await db.put('karyawan',e)}return e}
 const BASE_CSS=`:root{--g:#009443;--gl:#e6f5ec;--bg:#f6f8f7;--t:#12201a;--m:#6b7a72;--b:#e3e9e5}
