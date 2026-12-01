@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#009443"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="atasan.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dashboard JG"><title>Dashboard Atasan – Jogja Garmen</title>
+<style></style><style>
+.wrap{max-width:900px}.top{background:var(--g);color:#fff;margin:-20px -20px 16px;padding:24px 20px;border-radius:0 0 24px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stats .card{margin:0;text-align:center;padding:12px}.stats b{font-size:22px;display:block}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.nav button{padding:8px 14px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--b);font-size:13px}th:first-child,td:first-child{text-align:left;font-weight:600}
+.dot{display:inline-block;min-width:26px;padding:3px 6px;border-radius:8px;font-size:12px;font-weight:600}.kat td{background:var(--gl);color:var(--g);font-size:12px;text-transform:uppercase;letter-spacing:.06em;text-align:left}
+.add{display:grid;grid-template-columns:2fr 1.3fr auto;gap:8px}.x{background:none;color:#c0392b;padding:2px 8px}
+#pin{max-width:320px;margin:20vh auto;text-align:center}
+</style></head><body><div class="wrap" id="app"></div><div id="toast"></div><script src="shared.js"></script><script>
+document.querySelector('style').textContent=BASE_CSS;
+let emps={},off=0,data={},upd='',timer;demoBanner();
+function gate(){if(sessionStorage.ok)return start();$('#app').innerHTML=`<div class="card" id="pin"><h1>Dashboard Atasan</h1><p class="m">${CFG.NAMA}</p><input id="pi" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc;text-align:center;font-size:20px;letter-spacing:6px" placeholder="PIN"><br><br><button class="p" style="width:100%" onclick="cek()">Masuk</button></div>`;$('#pi').addEventListener('keydown',e=>{if(e.key==='Enter')cek()});setTimeout(()=>$('#pi').focus(),100)}
+function cek(){if($('#pi').value.trim()===String(CFG.PIN)){sessionStorage.ok=1;start()}else toast('PIN salah')}
+async function start(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&sessionStorage.ok)load(true)},8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sessionStorage.ok)load(true)});try{emps=await loadEmps();await load()}catch{$('#app').innerHTML='<div class="card">Gagal terhubung ke database.</div>'}}
+async function load(quiet){try{const w=week(off),nd={};await Promise.all(w.map(async d=>nd[key(d)]=await db.get('absen/'+key(d))||{}));
+ if(quiet){const e=await db.get('karyawan');if(e)emps=e}
+ data=nd;const n=new Date();upd=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+ const nn=$('#nn')?.value||'',nk=$('#nk')?.value,f=document.activeElement?.id;render();
+ if($('#nn')){$('#nn').value=nn;if(nk)$('#nk').value=nk;if(f==='nn')$('#nn').focus()}}catch{if(!quiet)toast('Gagal memuat data');else $('#upd')&&($('#upd').textContent='Gagal memperbarui, mencoba lagi…')}}
+function render(){const w=week(off),ids=Object.keys(emps),c={hadir:0,izin:0,cuti:0};
+ w.forEach(d=>ids.forEach(i=>{const r=data[key(d)][i];if(r)c[r.status]++}));
+ const tk=key(new Date()),belum=ids.filter(i=>!data[tk]?.[i]).length;
+ let h=`<div class="top"><div><h1>Dashboard Absensi</h1><div class="m" style="color:#d6f0e0">${CFG.NAMA}</div></div><button class="s" onclick="sessionStorage.clear();gate()">Keluar</button></div>
+ <div class="stats"><div class="card"><b>${c.hadir}</b><span class="m">Hadir</span></div><div class="card"><b>${c.izin}</b><span class="m">Izin</span></div><div class="card"><b>${c.cuti}</b><span class="m">Cuti</span></div><div class="card"><b>${off===0?belum:'–'}</b><span class="m">Belum absen hari ini</span></div></div>
+ <div class="nav"><button class="s" onclick="off--;load()">‹ Sebelumnya</button><b>${w[0].getDate()} ${BLN[w[0].getMonth()]} – ${w[6].getDate()} ${BLN[w[6].getMonth()]} ${w[6].getFullYear()}</b><button class="s" onclick="off++;load()">Berikutnya ›</button></div><p class="m" style="text-align:right;margin:0 0 8px"><span id="upd">Diperbarui otomatis tiap 8 dtk · terakhir ${upd}</span> <a href="#" onclick="load();return false" style="color:var(--g)">Muat ulang</a></p>
+ <div class="card sc"><table><tr><th>Nama</th>${w.map((d,i)=>`<th>${HARI[i]}<br><span class="m">${d.getDate()}</span></th>`).join('')}<th></th></tr>`;
+ for(const kat of['Karyawan','Operator Bordir']){h+=`<tr class="kat"><td colspan="9">${kat}</td></tr>`;
+  for(const i of ids)if(emps[i].kat===kat)h+=`<tr><td>${emps[i].nama}</td>${w.map(d=>{const r=data[key(d)][i];return`<td>${r?`<span class="dot ${r.status}" title="${r.ket||''}">${r.status==='hadir'?r.jam:r.status==='izin'?'I':'C'}</span>`:'<span class="m">–</span>'}</td>`}).join('')}<td><button class="x" onclick="hapus('${i}')" title="Hapus">✕</button></td></tr>`}
+ h+=`</table></div><p class="m">I = Izin, C = Cuti, jam = waktu absen hadir.</p>
+ <h2>Tambah Karyawan Baru</h2><div class="card add"><input id="nn" placeholder="Nama karyawan"><select id="nk"><option>Karyawan</option><option>Operator Bordir</option></select><button class="p" onclick="tambah()">Tambah</button></div>`;
+ $('#app').innerHTML=h}
+async function tambah(){const n=$('#nn').value.trim().toUpperCase();if(!n)return toast('Isi nama dulu');
+ const id='e'+Date.now(),v={nama:n,kat:$('#nk').value};try{await db.put('karyawan/'+id,v);emps[id]=v;render();toast(n+' ditambahkan ✓')}catch{toast('Gagal menyimpan')}}
+async function hapus(i){if(!confirm(`Hapus ${emps[i].nama} dari daftar?`))return;try{await db.put('karyawan/'+i,null);delete emps[i];render()}catch{toast('Gagal menghapus')}}
+gate();
+</script></body></html>
