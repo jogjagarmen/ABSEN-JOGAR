@@ -8,7 +8,7 @@
 <div id="sheet"><div class="in"><h1>Ajukan Izin / Cuti</h1><select id="jenis"><option value="izin">Izin</option><option value="cuti">Cuti</option></select><textarea id="ket" rows="3" placeholder="Keterangan (opsional)"></textarea><button class="p" onclick="ajukan()">Kirim Pengajuan</button><button class="s" onclick="sheet.style.display='none'">Batal</button></div></div>
 <div id="toast"></div><script src="shared.js"></script><script>
 document.querySelector('style').textContent=BASE_CSS;
-const sheet=$('#sheet');let emps={},me=localStorage.jg_me,rec={};
+const sheet=$('#sheet');let emps={},me=localStorage.jg_me,rec={};demoBanner();
 async function init(){try{emps=await loadEmps();if(me&&!emps[me])me=null;if(me)await loadWeek();render();notif()}catch(e){$('#app').innerHTML='<div class="card">Gagal terhubung ke database. Periksa internet / pengaturan DB_URL.</div>'}}
 async function loadWeek(){await Promise.all(week().map(async d=>rec[key(d)]=await db.get(`absen/${key(d)}/${me}`)))}
 function render(){const a=$('#app');
