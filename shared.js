@@ -2,7 +2,7 @@
 const CFG={
   DB_URL:"https://absen-jogar-default-rtdb.asia-southeast1.firebasedatabase.app",            // isi URL Firebase Realtime Database, contoh: "https://jogja-garmen-default-rtdb.asia-southeast1.firebasedatabase.app"
   PIN:"1234",           // PIN masuk dashboard atasan (ganti!)
-  LAT:-7.828692334682494, LNG:110.37172361391347, RADIUS:5, // radius absen (meter)
+  LAT:-7.828692334682494, LNG:110.37172361391347, RADIUS:20, // radius absen (meter)
   NAMA:"Jogja Garmen"
 };
 const DEF=[["SAIFUL","Karyawan"],["DANANG","Karyawan"],["NAFIS","Karyawan"],["ELI","Karyawan"],["MBA ANA","Karyawan"],
