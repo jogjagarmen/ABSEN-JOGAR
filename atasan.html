@@ -3,8 +3,8 @@
 .wrap{max-width:900px}.top{background:var(--g);color:#fff;margin:-20px -20px 16px;padding:24px 20px;border-radius:0 0 24px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stats .card{margin:0;text-align:center;padding:12px}.stats b{font-size:22px;display:block}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.nav button{padding:8px 14px}
-.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--b);font-size:13px}th:first-child,td:first-child{text-align:left;font-weight:600}
-.dot{display:inline-block;min-width:26px;padding:3px 6px;border-radius:8px;font-size:12px;font-weight:600}.kat td{background:var(--gl);color:var(--g);font-size:12px;text-transform:uppercase;letter-spacing:.06em;text-align:left}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--b);font-size:13px}th:first-child,td:first-child{text-align:left;font-weight:600}
+.dot{display:inline-block;min-width:44px;white-space:nowrap;line-height:1.25;padding:3px 6px;border-radius:8px;font-size:12px;font-weight:600}.kat td{background:var(--gl);color:var(--g);font-size:12px;text-transform:uppercase;letter-spacing:.06em;text-align:left}
 .add{display:grid;grid-template-columns:2fr 1.3fr auto;gap:8px}.x{background:none;color:#c0392b;padding:2px 8px}
 #pin{max-width:320px;margin:20vh auto;text-align:center}
 </style></head><body><div class="wrap" id="app"></div><div id="toast"></div><script src="shared.js"></script><script>
@@ -26,8 +26,8 @@ function render(){const w=week(off),ids=Object.keys(emps),c={hadir:0,izin:0,cuti
  <div class="nav"><button class="s" onclick="off--;load()">‹ Sebelumnya</button><b>${w[0].getDate()} ${BLN[w[0].getMonth()]} – ${w[5].getDate()} ${BLN[w[5].getMonth()]} ${w[5].getFullYear()}</b><button class="s" onclick="off++;load()">Berikutnya ›</button></div><p class="m" style="text-align:right;margin:0 0 8px"><span id="upd">Diperbarui otomatis tiap 8 dtk · terakhir ${upd}</span> <a href="#" onclick="load();return false" style="color:var(--g)">Muat ulang</a></p>
  <div class="card sc"><table><tr><th>Nama</th>${w.map((d,i)=>`<th>${HARI[i]}<br><span class="m">${d.getDate()}</span></th>`).join('')}<th></th></tr>`;
  for(const kat of['Karyawan','Operator Bordir']){h+=`<tr class="kat"><td colspan="8">${kat}</td></tr>`;
-  for(const i of ids)if(emps[i].kat===kat)h+=`<tr><td>${emps[i].nama}</td>${w.map(d=>{const r=data[key(d)][i];return`<td>${r?`<span class="dot ${r.status}" title="${r.ket||''}">${r.status==='hadir'?r.jam+(r.shift?`<small> ${r.shift[0]}</small>`:''):r.status==='izin'?'I':'C'}</span>`:'<span class="m">–</span>'}</td>`}).join('')}<td><button class="x" onclick="hapus('${i}')" title="Hapus">✕</button></td></tr>`}
- h+=`</table></div><p class="m">I = Izin, C = Cuti, jam = waktu absen hadir. P = Shift Pagi, M = Shift Malam (operator bordir).</p>
+  for(const i of ids)if(emps[i].kat===kat)h+=`<tr><td>${emps[i].nama}</td>${w.map(d=>{const r=data[key(d)][i];return`<td>${r?`<span class="dot ${r.status}">${r.status==='hadir'?r.jam:r.status==='izin'?'Izin':'Cuti'}</span>${r.shift?`<br><small class="m">Shift ${r.shift}</small>`:''}${r.ket?`<br><small class="m">${String(r.ket).replace(/</g,'&lt;')}</small>`:''}`:'<span class="m">–</span>'}</td>`}).join('')}<td><button class="x" onclick="hapus('${i}')" title="Hapus">✕</button></td></tr>`}
+ h+=`</table></div><p class="m">Angka hijau = jam absen hadir. Operator bordir menampilkan Shift Pagi atau Shift Malam.</p>
  <h2>Tambah Karyawan Baru</h2><div class="card add"><input id="nn" placeholder="Nama karyawan"><select id="nk"><option>Karyawan</option><option>Operator Bordir</option></select><button class="p" onclick="tambah()">Tambah</button></div>`;
  $('#app').innerHTML=h}
 async function tambah(){const n=$('#nn').value.trim().toUpperCase();if(!n)return toast('Isi nama dulu');
